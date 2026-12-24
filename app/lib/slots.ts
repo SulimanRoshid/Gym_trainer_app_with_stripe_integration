@@ -1,0 +1,44 @@
+import type { Trainer } from "./trainers";
+const TZ = "Europe/London";
+const DAYS = 14;
+// Gyms are closed. Fixed dates only: Easter and the May and August bank holidays move each year.
+const CLOSED = new Set(["12-25", "12-26", "01-01"]);
+const NOTICE_MS = 12 * 3600_000;
+
+const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const read = (d: Date) => Object.fromEntries(parts.formatToParts(d).map((p) => [p.type, Number(p.value)]));
+
+/** The UTC instant of a London wall-clock hour, correct across clock changes. */
+export function london(y: number, m: number, d: number, hour: number) {
+  const guess = Date.UTC(y, m - 1, d, hour);
+  const p = read(new Date(guess));
+  const shown = Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!);
+  return new Date(guess - (shown - guess));
+}
+
+/** Every slot a trainer offers over the next two weeks, ignoring bookings. */
+export function offered(t: Trainer, now = new Date()) {
+  const p = read(now);
+  const out: string[] = [];
+  for (let i = 0; i <= DAYS; i++) {
+    const day = new Date(Date.UTC(p.year!, p.month! - 1, p.day! + i));
+    if (CLOSED.has(day.toISOString().slice(5, 10))) continue;
+    for (const hour of t.week[day.getUTCDay()]!) {
+      const start = london(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), hour);
+      if (start.getTime() - now.getTime() >= NOTICE_MS) out.push(start.toISOString());
+    }
+  }
+  return out;
+}
+
+const fmt = (o: Intl.DateTimeFormatOptions) => {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o });
+  return (iso: string) => f.format(new Date(iso));
+};
+export const dayKey = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
+export const weekday = fmt({ weekday: "short" });
+export const dayNum = fmt({ day: "numeric" });
+export const month = fmt({ month: "short" });
+export const time = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const longDate = fmt({ weekday: "long", day: "numeric", month: "long" });
+export const shortSlot = (iso: string) => `${weekday(iso)} ${dayNum(iso)} ${month(iso)}, ${time(iso)}`;

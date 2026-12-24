@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gymapp",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./workers/app.ts",
+  "workers_dev": true,
+  "routes": [{ "pattern": "gymapp.space", "custom_domain": true }, { "pattern": "www.gymapp.space", "custom_domain": true }],
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "gymapp", "database_id": "652b2e92-f627-401b-873c-a45f94a0769f" }],
+  // Per IP address, each minute.
+  "ratelimits": [
+    { "name": "BOOK_LIMIT", "namespace_id": "2001", "simple": { "limit": 12, "period": 60 } },
+    { "name": "EMAIL_LIMIT", "namespace_id": "2002", "simple": { "limit": 15, "period": 60 } }
+  ],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@gymapp.space"] }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
