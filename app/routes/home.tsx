@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { Form, Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/home";
 import { nextSlots } from "../server/bookings.server";
 import { shortSlot } from "../lib/slots";
@@ -70,6 +70,15 @@ export default function Home({ loaderData: { next } }: Route.ComponentProps) {
           <li><h3>Confirm your email</h3><p>We email you a six-digit code. There's no password to remember.</p></li>
           <li><h3>Pay and turn up</h3><p>Pay securely with Stripe, then add the session to your calendar.</p></li>
         </ol>
+      </section>
+
+      <section id="inside" className="wrap block inside">
+        <div className="intro"><h2>Then see it working</h2><p className="lead">Your plan, your sessions and your progress in one place. Your trainer only sees your training log if you share it.</p></div>
+        <Form method="post" action="/demo" className="views">
+          <button name="as" value="client"><img src="/img/app-client.webp" width={1200} height={750} loading="lazy" alt="A client's home screen with today's workout, their next session and their weekly progress" /><span><b>For clients</b>Log workouts, follow a plan, watch the numbers move. <em>Try the client demo</em></span></button>
+          <button name="as" value="trainer"><img src="/img/app-trainer.webp" width={1200} height={750} loading="lazy" alt="A trainer's home screen with today's sessions and the clients who need attention" /><span><b>For trainers</b>Run the day, and see who needs a nudge. <em>Try the trainer demo</em></span></button>
+        </Form>
+        <p className="dim">The demos use made-up data, need no email and are deleted after a day.</p>
       </section>
     </>
   );

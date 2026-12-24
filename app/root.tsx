@@ -2,6 +2,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./styles/base.css";
+import "./styles/app.css";
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteError } from "react-router";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -25,37 +26,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Header() {
-  return (
-    <header className="top">
-      <Link to="/" className="logo" aria-label="gymapp home"><i aria-hidden />gymapp</Link>
-      <nav><Link to="/#trainers">Trainers</Link><Link to="/#how">How it works</Link></nav>
-    </header>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="foot">
-      <span className="logo"><i aria-hidden />gymapp</span>
-      <p>Demo site. The trainers are fictional and payments run in Stripe test mode, so no money is taken. Never enter a real card.</p>
-    </footer>
-  );
-}
-
 export default function App() {
-  return <><div className="demo" role="note"><b>Test mode</b> Sample trainers. No real money is taken.</div><Header /><main id="main"><Outlet /></main><Footer /></>;
+  return <Outlet />;
 }
 
 export function ErrorBoundary() {
   const e = useRouteError();
-  const missing = isRouteErrorResponse(e) && e.status === 404;
-  if (!missing) console.error(e);
+  const status = isRouteErrorResponse(e) ? e.status : 500;
+  if (status >= 500) console.error(e);
+  const [title, body] =
+    status === 404 ? ["That page isn't here", "The link may be old, or it may belong to someone else."]
+    : status === 403 ? ["You don't have access to this", "This area is for trainers. If you should be able to see it, ask the owner to add you."]
+    : ["Something went wrong", "Nothing has been charged by this page. Try again in a moment."];
   return (
     <main id="main" className="wrap empty">
-      <h1>{missing ? "That page isn't here" : "Something went wrong"}</h1>
-      <p>{missing ? "The link may be old, or the trainer may have moved on." : "Nothing has been charged by this page. Try again in a moment."}</p>
-      <Link className="btn" to="/">See all trainers</Link>
+      <h1>{title}</h1>
+      <p>{body}</p>
+      <Link className="btn" to="/">Go to the home page</Link>
     </main>
   );
 }

@@ -3,21 +3,24 @@ import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from "@
 import { loadStripe, type Appearance, type Stripe } from "@stripe/stripe-js";
 import { Check, Copy, Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { data, Form, redirect, useActionData, useNavigate, useNavigation, useSubmit } from "react-router";
+import { data, Form, redirect, useActionData, useNavigate } from "react-router";
 import type { Route } from "./+types/checkout";
-import { bookedTrainer, changeEmail, getBooking, holding, openPayment, release, stripe } from "../server/bookings.server";
-import { checkCode, pendingCode, sendCode, signIn, signOut } from "../server/email.server";
+import { bookedTrainer, changeEmail, getBooking, holding, mayOpen, openPayment, release, stripe } from "../server/bookings.server";
+import { EmailCode } from "../components/email-code";
+import { checkCode, pendingCode, sendCode } from "../server/email.server";
+import { currentUser, signIn, signOut } from "../server/session.server";
 import { longDate, time } from "../lib/slots";
 import { gbp, packName } from "../lib/trainers";
 
 export const meta: Route.MetaFunction = () => [{ title: "Checkout | gymapp" }];
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const b = await getBooking(params.id);
   if (!b) throw data(null, 404);
+  if (b.user_id && !mayOpen(b, await currentUser(request))) throw data(null, 404);
   if (!holding(b)) throw redirect(`/booking/${b.id}`);
   const base = { id: b.id, t: bookedTrainer(b), slot: b.slot_start, pack: b.pack, amount: b.amount };
-  if (!b.stripe_session) return { ...base, ends: b.hold_until, sentTo: (await pendingCode(b.id))?.email ?? null, pay: null };
+  if (!b.stripe_session) return { ...base, ends: b.hold_until, sentTo: (await pendingCode(`booking:${b.id}`))?.email ?? null, pay: null };
   const s = await stripe().checkout.sessions.retrieve(b.stripe_session);
   if (s.status !== "open") throw redirect(`/booking/${b.id}`);
   return { ...base, ends: s.expires_at * 1000, sentTo: null, pay: { email: b.email!, secret: s.client_secret!, pk: env.STRIPE_PUBLISHABLE_KEY } };
@@ -25,7 +28,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 export async function action({ params, request }: Route.ActionArgs) {
   const b = await getBooking(params.id);
-  if (!b) throw data(null, 404);
+  if (!b || (b.user_id && !mayOpen(b, await currentUser(request)))) throw data(null, 404);
   const form = await request.formData();
   const intent = form.get("intent");
   const here = `/checkout/${b.id}`;
@@ -42,14 +45,14 @@ export async function action({ params, request }: Route.ActionArgs) {
   const { success } = await env.EMAIL_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
   if (!success) return data({ error: "That's a lot of attempts. Wait a minute, then try again." }, 429);
   if (intent === "send") {
-    const r = await sendCode(b.id, form.get("email"));
+    const r = await sendCode(`booking:${b.id}`, form.get("email"));
     return r.ok ? redirect(here) : data({ error: r.error }, 400);
   }
   if (intent === "verify") {
-    const r = await checkCode(b.id, form.get("code"));
+    const r = await checkCode(`booking:${b.id}`, form.get("code"));
     if (!r.ok) return data({ error: r.error }, 400);
-    const cookie = await signIn(r.email);
-    await openPayment(b.id, r.email, new URL(request.url).origin);
+    const { user, cookie } = await signIn(r.email, request);
+    await openPayment(b.id, user, new URL(request.url).origin);
     return redirect(here, { headers: { "Set-Cookie": cookie } });
   }
   throw data(null, 400);
@@ -85,13 +88,6 @@ export default function Checkout({ loaderData: d }: Route.ComponentProps) {
 
 function EmailStep({ sentTo, confirmed }: { sentTo: string | null; confirmed: string | null }) {
   const error = useActionData<typeof action>()?.error;
-  const nav = useNavigation();
-  const submit = useSubmit();
-  const intent = nav.formData?.get("intent");
-  const [edit, setEdit] = useState(false);
-  const [code, setCode] = useState("");
-  useEffect(() => { setEdit(false); setCode(""); }, [sentTo]);
-  useEffect(() => { if (error) setCode(""); }, [error]);
   if (confirmed)
     return (
       <div className="step">
@@ -99,43 +95,7 @@ function EmailStep({ sentTo, confirmed }: { sentTo: string | null; confirmed: st
         <Form method="post" className="who-pays"><b>{confirmed}</b><button className="link" name="intent" value="change">Use a different email</button></Form>
       </div>
     );
-  if (sentTo && !edit)
-    return (
-      <div className="step">
-        <h1><i>1</i>Enter your code</h1>
-        <p className="dim">We emailed six digits to <b className="ink">{sentTo}</b>. The code works for 10 minutes. Check your spam folder if you can't see it.</p>
-        <Form method="post" className="step">
-          <input type="hidden" name="intent" value="verify" />
-          <label className="field"><span>Six-digit code</span>
-            <input className="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} required autoFocus value={code}
-              aria-invalid={!!error} aria-describedby={error ? "email-error" : undefined}
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-                setCode(v);
-                if (v.length === 6 && nav.state === "idle") submit({ intent: "verify", code: v }, { method: "post" });
-              }} />
-          </label>
-          {error && <p id="email-error" className="alert" role="alert">{error}</p>}
-          <button className="btn wide" disabled={nav.state !== "idle" || code.length !== 6}>{intent === "verify" ? "Checking" : "Confirm email"}</button>
-        </Form>
-        <Form method="post" className="again">
-          <input type="hidden" name="email" value={sentTo} />
-          <button className="link" name="intent" value="send" disabled={nav.state !== "idle"}>{intent === "send" ? "Sending" : "Send a new code"}</button>
-          <button type="button" className="link" onClick={() => setEdit(true)}>Use a different email</button>
-        </Form>
-      </div>
-    );
-  return (
-    <Form method="post" className="step">
-      <h1><i>1</i>Confirm your email</h1>
-      <p className="dim">We'll email you a six-digit code. Payment opens once you've entered it.</p>
-      <label className="field"><span>Email</span>
-        <input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={sentTo ?? ""} aria-invalid={!!error} aria-describedby={error ? "email-error" : undefined} />
-      </label>
-      {error && <p id="email-error" className="alert" role="alert">{error}</p>}
-      <button className="btn wide" name="intent" value="send" disabled={nav.state !== "idle"}>{intent === "send" ? "Sending" : "Email me a code"}</button>
-    </Form>
-  );
+  return <EmailCode sentTo={sentTo} error={error} step={1} title="Confirm your email" intro="We'll email you a six-digit code. Payment opens once you've entered it." />;
 }
 
 function Payment({ id, amount, pay }: { id: string; amount: number; pay: { secret: string; pk: string } }) {

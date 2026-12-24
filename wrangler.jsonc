@@ -11,8 +11,11 @@
   // Per IP address, each minute.
   "ratelimits": [
     { "name": "BOOK_LIMIT", "namespace_id": "2001", "simple": { "limit": 12, "period": 60 } },
-    { "name": "EMAIL_LIMIT", "namespace_id": "2002", "simple": { "limit": 15, "period": 60 } }
+    { "name": "EMAIL_LIMIT", "namespace_id": "2002", "simple": { "limit": 15, "period": 60 } },
+    { "name": "DEMO_LIMIT", "namespace_id": "2003", "simple": { "limit": 3, "period": 60 } }
   ],
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@gymapp.space"] }],
+  // Emails due reminders and clears old holds and demos.
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

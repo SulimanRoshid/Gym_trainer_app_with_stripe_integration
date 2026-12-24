@@ -4,21 +4,21 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { env } from "cloudflare:workers";
 import type { Route } from "./+types/trainer";
 import { openPayment, openSlots, startBooking } from "../server/bookings.server";
-import { signedIn } from "../server/email.server";
+import { currentUser } from "../server/session.server";
 import { dayKey, dayNum, month, shortSlot, time, weekday } from "../lib/slots";
-import { gbp, PACKS, isPack, packName, price, trainer, type Pack } from "../lib/trainers";
+import { gbp, PACKS, isPack, listed, packName, price, type Pack } from "../lib/trainers";
 
 export const meta: Route.MetaFunction = ({ loaderData }) =>
   loaderData ? [{ title: `${loaderData.t.name}, ${loaderData.t.focus} | gymapp` }, { name: "description", content: loaderData.t.bio }] : [{ title: "Trainer not found | gymapp" }];
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const t = trainer(params.id);
+  const t = listed(params.id);
   if (!t) throw data(null, 404);
   return { t, slots: await openSlots(t) };
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-  const t = trainer(params.id);
+  const t = listed(params.id);
   if (!t) throw data(null, 404);
   const { success } = await env.BOOK_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
   if (!success) return data({ error: "That's a lot of attempts. Wait a minute, then try again." }, 429);
@@ -27,8 +27,8 @@ export async function action({ params, request }: Route.ActionArgs) {
   if (!isPack(pack)) throw data(null, 400);
   const id = await startBooking(t, pack, String(form.get("slot")));
   if (!id) return data({ error: "Someone just took that time. Please choose another." }, 409);
-  const email = await signedIn(request);
-  if (email) await openPayment(id, email, new URL(request.url).origin);
+  const user = await currentUser(request);
+  if (user) await openPayment(id, user, new URL(request.url).origin);
   return redirect(`/checkout/${id}`);
 }
 
@@ -95,7 +95,7 @@ export default function TrainerPage({ loaderData: { t, slots }, actionData }: Ro
             <p><b key={total} className="roll">{gbp(total)}</b><small aria-live="polite">{open ? shortSlot(open) : "Choose a time"}</small></p>
             <button className="btn" disabled={!open || busy}>{busy ? "One moment" : "Continue"}</button>
           </div>
-          <p className="fine">{pack === 1 ? "" : "Arrange the rest with your trainer at your first session. "}Cancel for a full refund up to 24 hours before your {pack === 1 ? "session" : "first session"}.</p>
+          <p className="fine">{pack === 1 ? "" : "Book the rest from your dashboard. "}Cancel for a full refund up to 24 hours before your {pack === 1 ? "session" : "first session"}.</p>
         </Form>
       </div>
     </div>

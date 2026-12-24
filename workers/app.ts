@@ -1,4 +1,5 @@
 import { createRequestHandler } from "react-router";
+import { tick } from "../app/server/cron.server";
 const handler = createRequestHandler(() => import("virtual:react-router/server-build"), import.meta.env.MODE);
 const LOCAL = ["127.0.0.1", "localhost"];
 export default {
@@ -20,10 +21,14 @@ export default {
     h.set("X-Frame-Options", "DENY");
     h.set("X-Content-Type-Options", "nosniff");
     if (url.protocol === "https:") h.set("Strict-Transport-Security", "max-age=31536000");
-    if (/^\/(checkout|booking|api)\//.test(url.pathname)) {
+    // Private by default: only these pages may be cached or indexed, and only for people who aren't signed in.
+    if (!/^\/(trainers\/[a-z-]+)?$/.test(url.pathname) || /(?:^|;\s*)session=/.test(request.headers.get("Cookie") ?? "")) {
       h.set("Cache-Control", "private, no-store");
       h.set("X-Robots-Tag", "noindex, nofollow");
     }
     return response;
+  },
+  async scheduled() {
+    await tick();
   },
 } satisfies ExportedHandler<Env>;

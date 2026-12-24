@@ -73,11 +73,15 @@ export const TRAINERS: Trainer[] = [
     training: ["Level 4 strength and conditioning", "Level 3 personal training", "First aid"], week: [[], split, late, early, split, late, sat] },
 ];
 
-export const trainer = (id: string | undefined) => TRAINERS.find((t) => t.id === id);
+/** Trainers anyone can book. */
+export const listed = (id: string | undefined) => TRAINERS.find((t) => t.id === id);
+/** Any trainer, including the private one inside a demo workspace, which is never listed or sold. */
+export const trainer = (id: string | undefined): Trainer | undefined =>
+  id?.startsWith("demo-") ? { ...TRAINERS[0]!, id, name: "Alex Morgan" } : listed(id);
 export const isPack = (n: number): n is Pack => PACKS.includes(n as Pack);
 export const price = (t: Trainer, pack: Pack) => PRICES[t.tier][pack];
 export const gbp = (pence: number) => {
   const pounds = pence / 100;
-  return "£" + (Number.isInteger(pounds) ? pounds.toLocaleString("en-GB") : pounds.toFixed(2));
+  return "£" + (Number.isInteger(pounds) ? pounds.toLocaleString("en-GB") : pounds.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 };
 export const packName = (p: Pack) => (p === 1 ? "Single session" : `${p}-session pack`);

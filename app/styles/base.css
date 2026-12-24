@@ -73,6 +73,9 @@ h1, h2, h3 { font-family: var(--head); font-stretch: 115%; font-weight: 640; lin
 .none { border: 1px dashed var(--edge); border-radius: 14px; padding: 3rem 1.5rem; text-align: center; display: grid; gap: 1.25rem; justify-items: center; }
 .how { border-top: 1px solid var(--line); }
 .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem 3rem; margin-top: 2.5rem; }
+.inside { border-top: 1px solid var(--line); display: grid; gap: 2.5rem; } .inside h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); } .inside .intro { display: grid; gap: 1rem; justify-items: start; }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; } .views button { font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 0; overflow: hidden; display: grid; align-content: start; transition: border-color .2s, transform .35s var(--ease); }
+.views button:hover { border-color: var(--edge); transform: translateY(-3px); } .views img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--line); } .views span { padding: 1.35rem; color: var(--dim); } .views b { display: block; font: 600 1.25rem var(--head); color: var(--ink); margin-bottom: .3rem; } .views em { display: block; margin-top: .8rem; font-style: normal; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--hot); }
 .how h3 { font-size: 1.25rem; margin-bottom: .5rem; } .how li p { color: var(--dim); max-width: 34ch; }
 
 .profile { padding-block: 1.75rem 6rem; }
@@ -110,7 +113,6 @@ h1, h2, h3 { font-family: var(--head); font-stretch: 115%; font-weight: 640; lin
   .who > :is(h2, .ticks, .fine) { order: 2; }
   .booker .bar { position: sticky; bottom: 0; margin: 0 -1.5rem; padding: 1rem 1.5rem; background: var(--panel); z-index: 5; }
 }
-@media (max-width: 480px) { .top nav a + a { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
 .btn svg { width: 1.1rem; height: 1.1rem; } .btn.paid:disabled { background: #46d483; color: #02160a; }

@@ -1,0 +1,80 @@
+/* Trainer dashboard pages. Every class is .coach or starts with .co-, so nothing here reaches the client's side. */
+.coach { display: grid; gap: 1.25rem; align-content: start; } .coach > *, .co-split > * { min-width: 0; }
+.coach .grow { flex: 1; min-width: 0; } .co-fit { justify-self: start; } .co-hint { max-width: 68ch; }
+.co-stack { display: grid; gap: 1rem; } .coach .card-block > .rows { margin-top: -.6rem; } .coach .card-block > .rows:last-child { margin-bottom: -.7rem; }
+/* Charts: show long axis amounts and a goal label at the top in full, and keep the booking page's tick animation off the axis labels. */
+.co-under { text-decoration: underline !important; text-underline-offset: 3px; }
+.coach .rows b, .coach .co-roster .name a { overflow-wrap: anywhere; } .coach .rows a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.co-split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; } .co-split > div { display: grid; gap: 1.25rem; }
+.co-pills { display: flex; flex-wrap: wrap; gap: .4rem; } .co-pills .pill { white-space: normal; font-size: .875rem; } .co-pills svg { flex: none; } .coach .pill { font-size: .875rem; }
+.co-new { color: var(--ink); border-color: var(--edge); }
+.co-dialog { width: min(26rem, 100vw - 2.5rem); } .co-dialog b { display: inline; color: var(--ink); font-weight: 560; } .co-dialog h2 { line-height: 1.15; } .co-dialog .alert { color: var(--bad); }
+.co-dialog[open] { animation: rise .22s var(--ease); }
+
+.co-mark { display: grid; gap: .5rem; justify-items: end; } .co-mark form { display: flex; align-items: center; gap: .5rem; } .co-mark .pill { animation: roll .25s var(--ease); }
+.coach .co-undo { min-height: 2.6rem; padding-inline: .35rem; color: var(--dim); } .co-undo:hover { color: var(--ink); }
+.co-sessions > li { min-height: 4.3rem; } .co-sessions time { font-size: 1.0625rem; min-width: 3.4rem; } .co-sessions .next time { color: var(--hot); }
+.co-ahead > li { align-items: baseline; } .co-ahead .date { width: 6.5rem; flex: none; font-weight: 560; } .co-ahead small { font-weight: 400; } .co-ahead .grow { display: grid; gap: .3rem; } .co-ahead .mono { display: inline-block; min-width: 3.4rem; }
+.co-links > li { padding: 0; } .co-links a { display: grid; gap: .4rem; width: 100%; padding: .95rem 0; } .co-line { color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+
+.co-find { display: flex; align-items: center; gap: 1rem; } .co-find .chips { flex-wrap: nowrap; } .co-find .chips button { white-space: nowrap; min-height: 2.75rem; } .co-find .chips .mono { opacity: .75; margin-left: .2rem; font-size: .875rem; }
+.co-search { position: relative; flex: 1; max-width: 24rem; } .co-search svg { position: absolute; left: .9rem; top: 50%; translate: 0 -50%; width: 1.1rem; color: var(--dim); pointer-events: none; }
+.co-search input { width: 100%; min-height: 2.75rem; padding: 0 1rem 0 2.6rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); color-scheme: dark; } .co-search input::placeholder { color: var(--dim); opacity: 1; }
+.co-roster { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+.co-roster > li { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: .5rem 1.5rem; align-items: center; padding: 1.1rem 1.35rem; transition: background .15s; } .co-roster > li + li { border-top: 1px solid var(--line); } .co-roster > li:hover { background: var(--lift); }
+.co-roster .name { display: grid; gap: .5rem; } .co-roster .name a { font-weight: 600; font-size: 1.0625rem; text-decoration: none; } .co-roster .name a::after { content: ""; position: absolute; inset: 0; } .co-roster .name a:focus-visible { outline: none; } .co-roster .name a:focus-visible::after { outline: 2px solid var(--hot); outline-offset: -3px; border-radius: 14px; }
+.co-roster dl { display: grid; grid-template-columns: 1.5fr 1.5fr .9fr 1.2fr; gap: .75rem 1.25rem; } .co-roster dt { font-size: .875rem; } .co-roster dd { text-align: left; }
+
+.co-tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; } .co-tabs a { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 2.9rem; padding: 0 .9rem; color: var(--dim); text-decoration: none; white-space: nowrap; transition: color .15s; } .co-tabs a:focus-visible { outline-offset: -3px; }
+.co-tabs a:hover, .co-tabs [aria-current] { color: var(--ink); } .co-tabs a::after { content: ""; position: absolute; inset: auto .9rem 0; height: 2px; background: var(--hot); transform: scaleX(0); transition: transform .25s var(--ease); } .co-tabs [aria-current]::after { transform: none; }
+.co-tabs em { font: 600 .875rem var(--mono); color: var(--ink); background: var(--lift); border-radius: 6px; padding: 0 .4rem; }
+.co-private { display: flex; gap: .9rem; color: var(--dim); max-width: 60ch; } .co-private svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem; } .co-private b { color: var(--ink); font-weight: 560; }
+.co-pick { display: flex; align-items: end; justify-content: space-between; gap: 1.25rem; } .co-pick .field { flex: 1; max-width: 17rem; } .co-pick select { min-height: 2.75rem; } .co-pick p { display: grid; text-align: right; } .co-pick small { color: var(--dim); font-size: .875rem; } .co-pick b { font-size: 1.25rem; }
+.co-log > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: .75rem 1.5rem; padding: 1.1rem 0; border-top: 1px solid var(--line); } .co-log > li:first-child { border: 0; padding-top: 0; } .co-log h3 { font-size: 1.0625rem; line-height: 1.25; margin-bottom: .3rem; }
+.co-log > li > div + div { display: grid; gap: .45rem; } .co-log p { overflow-wrap: anywhere; } .co-log b { font-weight: 500; display: inline-block; min-width: 10rem; } .co-log .mono { font-size: .9375rem; color: var(--dim); } .co-log .mono span { white-space: nowrap; } .co-log .mono span + span::before { content: ", "; white-space: normal; }
+.co-said { color: var(--dim); white-space: pre-line; overflow-wrap: anywhere; } .co-notes > li { align-items: start; } .co-notes div p { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: .3rem; max-width: 68ch; }
+
+.co-thread { display: grid; gap: .9rem; max-height: 30rem; overflow-y: auto; padding: .25rem .5rem .25rem .25rem; scrollbar-width: thin; scrollbar-color: var(--lift) transparent; } .co-thread > div { justify-self: start; max-width: min(85%, 34rem); display: grid; gap: .3rem; }
+.co-thread p { background: var(--lift); border-radius: 14px 14px 14px 4px; padding: .7rem 1rem; white-space: pre-line; overflow-wrap: anywhere; width: fit-content; } .co-thread small { color: var(--dim); font-size: .875rem; } .co-thread .mine { justify-self: end; justify-items: end; } .co-thread .mine p { background: var(--ink); color: var(--bg); border-radius: 14px 14px 4px 14px; }
+.co-thread > div:last-child { animation: rise .25s var(--ease); }
+
+.co-inline { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; } .co-inline .field { flex: 0 1 18rem; } .coach .co-inline :is(input, select, .btn) { min-height: 2.75rem; } .co-note { border: 1px solid #ffc26655; background: #ffc26612; border-radius: 10px; padding: .75rem 1rem; }
+.co-plan ol { display: grid; } .co-plan ol li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--line); } .co-plan ol li:first-child { border: 0; } .co-plan li span:first-child { overflow-wrap: anywhere; min-width: 0; } .co-plan .mono { white-space: nowrap; } .co-plan .mono small { color: var(--dim); font-size: .9375rem; margin-left: .5rem; }
+.co-editor { border-color: var(--edge); animation: rise .28s var(--ease); } /* While a workout is being written, saving it is the main action. */
+.coach:has(.co-editor) :is(.page-head, .co-inline) .btn { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } .two > .co-editor { grid-column: 1 / -1; } .co-editor form { display: grid; gap: 1.35rem; } .co-editor legend { font: 620 1rem var(--head); font-stretch: 110%; margin-bottom: .75rem; }
+.co-editor .field input { min-height: 2.9rem; } .co-editor ol { display: grid; gap: .6rem; margin-bottom: .9rem; }
+.co-ex { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem 7.5rem auto; gap: .6rem; align-items: end; animation: roll .22s var(--ease); }
+.co-tools { display: flex; } .co-tools button { width: 2.75rem; height: 2.9rem; display: grid; place-items: center; background: none; border: 0; border-radius: 9px; color: var(--dim); transition: background .15s, color .15s; } .co-tools button:hover:not(:disabled) { background: var(--lift); color: var(--ink); } .co-tools button:disabled { opacity: .35; cursor: default; } .co-tools svg { width: 1.15rem; height: 1.15rem; }
+
+.coach .co-icon { width: 2.75rem; padding: 0; } .co-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; animation: fade .25s; } @keyframes fade { from { opacity: 0; } }
+.co-week > li { background: var(--panel); padding: 1rem .75rem 1.1rem; min-height: 14rem; display: grid; align-content: start; gap: .75rem; min-width: 0; } .co-week li > div { display: grid; gap: .6rem; justify-items: start; min-width: 0; } .co-week li > h2 { font: 400 .9375rem var(--body); letter-spacing: 0; color: var(--dim); width: 100%; display: flex; justify-content: space-between; align-items: baseline; } .co-week li > h2 b { font: 600 1.25rem var(--head); color: var(--ink); margin-left: .2rem; } .co-week li > h2 small { color: var(--ink); font-size: .875rem; } .co-week .today { background: var(--lift); box-shadow: inset 0 2px var(--hot); }
+.co-week div > p { font-size: .9375rem; } .co-week article { display: grid; gap: .3rem; justify-items: start; width: 100%; background: #ffffff0a; border: 1px solid var(--line); border-radius: 10px; padding: .7rem; } .co-week article > :is(a, span:not(.pill)) { font-weight: 560; overflow-wrap: anywhere; text-decoration: none; line-height: 1.3; } .co-week article a:hover { text-decoration: underline; } .co-week article > .btn { margin-top: .35rem; width: 100%; min-height: 2.4rem; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); } .co-week article > .btn:hover { box-shadow: inset 0 0 0 1px var(--edge); } .co-week .past { background: none; } .co-week .past time { color: var(--dim); }
+
+@media (hover: none), (max-width: 860px) { .co-keys { display: none; } }
+.co-hours { display: grid; grid-template-columns: 3rem repeat(17, minmax(0, 1fr)); gap: 4px; align-items: center; } .co-hours > span { font-size: .875rem; color: var(--dim); } .co-hours .hour { font: 400 .875rem var(--mono); text-align: center; letter-spacing: -.05em; } .co-hours .day { font-weight: 560; color: var(--ink); }
+.co-hours label { position: relative; cursor: pointer; } .co-hours input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .co-hours label > span { display: grid; place-items: center; height: 2.4rem; border: 1px solid var(--line); border-radius: 7px; transition: background .15s, border-color .15s; } .co-hours label:hover > span { border-color: var(--edge); }
+.co-hours svg { width: 1.05rem; height: 1.05rem; stroke-width: 3; color: var(--bg); transform: scale(0); transition: transform .2s var(--ease); } .co-hours :checked + span { background: var(--ink); border-color: var(--ink); } .co-hours :checked + span svg { transform: none; } .co-hours :focus-visible + span { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+.co-sales li > p { display: flex; align-items: center; gap: .75rem; } .co-sales .mono { font-size: 1.0625rem; } .co-sales .void .mono { color: var(--dim); text-decoration: line-through; }
+
+@media (max-width: 1240px) {
+  .co-hours { grid-auto-flow: column; grid-template: auto repeat(17, auto) / 3rem repeat(7, minmax(0, 1fr)); } .co-hours .day { text-align: center; } .co-hours .hour { text-align: left; } .co-hours label > span { height: 2.75rem; }
+}
+@media (max-width: 1180px) {
+  .co-week { grid-template-columns: minmax(0, 1fr); } .co-week > li { min-height: 0; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; align-items: start; } .co-week li > h2 { flex-direction: column; justify-content: start; } .co-week .free { align-items: center; padding-block: .75rem; }
+  .co-week article { grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; } .co-week article > .btn { margin: 0; width: auto; } .co-week .today { box-shadow: inset 2px 0 var(--hot); }
+  .co-roster > li { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+}
+@media (max-width: 1000px) {
+  .co-split { grid-template-columns: minmax(0, 1fr); } .co-split > div { display: contents; } .co-split .co-later { order: 1; }
+}
+@media (max-width: 720px) {
+  .coach .btn.small, .coach .co-undo { min-height: 2.75rem; } .co-find { flex-wrap: wrap; gap: .75rem; } .co-search { flex: 1 0 100%; max-width: none; } .co-find .chips { width: 100%; } .co-find .chips button { flex: auto; padding: 0 .6rem; }
+  .coach .stats { grid-template-columns: 1fr 1fr; } .coach .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } .coach .stat { padding: 1rem 1.1rem; } .coach .stat b { font-size: 1.375rem; }
+  .co-roster dl { grid-template-columns: 1fr 1fr; } .co-roster > li { padding: 1.1rem; } .coach .back { min-height: 2.75rem; align-items: center; } .co-tabs { margin-inline: -1.25rem; padding-inline: .6rem; justify-content: space-between; gap: 0; } .co-tabs a { padding: 0 .5rem; } .co-tabs a::after { inset-inline: .5rem; } .co-week article > a, .co-sessions .grow > a { display: block; padding-block: .65rem; }
+  .coach .card-head > a { padding-block: .7rem; margin-block: -.7rem; }
+  .co-log > li { grid-template-columns: minmax(0, 1fr); } .co-log b { display: block; }
+  .co-ex { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .9rem; border: 1px solid var(--line); border-radius: 12px; } .co-ex .name { grid-column: 1 / -1; } .co-tools { grid-column: 1 / -1; justify-content: end; }
+  .co-week > li { grid-template-columns: 4.6rem minmax(0, 1fr); padding: 1rem; } .co-week article { grid-template-columns: 3.2rem minmax(0, 1fr); } .co-week article > :is(.btn, .pill) { grid-column: 2; justify-self: start; }
+  .co-sessions > li { flex-wrap: wrap; } .coach .co-sessions .grow { min-width: 9rem; } .co-sales li > p { flex-direction: column-reverse; align-items: end; gap: .3rem; } .co-inline .field { flex: 1 0 100%; }
+}

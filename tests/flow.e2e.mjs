@@ -30,8 +30,8 @@ console.log("ok  unsigned and forged webhooks are refused");
 const unpaid = await (await fetch(`${origin}/booking/${id}`)).text();
 assert.ok(!unpaid.includes("You&#x27;re booked") && unpaid.includes("Checking your payment"));
 assert.equal((await fetch(`${origin}/booking/${id}/calendar.ics`)).status, 404);
-assert.equal((await post(`/booking/${id}`)).status, 409);
-console.log("ok  opening the booking page without paying confirms nothing and refunds nothing");
+assert.match((await post(`/booking/${id}`)).headers.get("location"), /^\/login/);
+console.log("ok  opening the booking page without paying confirms nothing, and refunds need a sign-in");
 assert.equal((await post(checkout, { intent: "leave" })).headers.get("location"), `/trainers/${t.id}`);
 const again = await post(`/trainers/${t.id}`, { pack: 1, slot });
 assert.equal(again.status, 302);
@@ -40,7 +40,7 @@ console.log("ok  leaving checkout frees the slot");
 
 if (origin.includes("localhost")) {
   const start = async (s, headers) => (await post(`/trainers/${t.id}`, { pack: 1, slot: s }, headers)).headers.get("location");
-  const page = async (p) => (await fetch(origin + p)).text();
+  const page = async (p, headers = {}) => (await fetch(origin + p, { headers, redirect: "manual" })).text();
   const bad = (c) => (c === "111111" ? "222222" : "111111");
   const a = await start(free.at(-2)), email = `flow${Date.now()}@example.com`;
   assert.ok(!(await page(a)).includes("cs_test_"), "no Stripe secret before the email is proven");
@@ -72,11 +72,13 @@ if (origin.includes("localhost")) {
   const cookies = twice.map((r) => r.headers.get("set-cookie")).filter(Boolean);
   assert.equal(cookies.length, 1, "a code can be used once");
   assert.match(cookies[0], /^session=[0-9a-f]{64}; Path=\/; HttpOnly; Secure; SameSite=Lax/);
-  assert.ok((await page(b)).includes("cs_test_"), "payment opens");
-  console.log("ok  the right code works once, then payment opens");
   const Cookie = cookies[0].split(";")[0];
+  assert.ok((await page(b, { Cookie })).includes("cs_test_"), "payment opens");
+  assert.equal((await fetch(origin + b)).status, 404);
+  assert.equal((await post(b, { intent: "leave" })).status, 404);
+  console.log("ok  the right code works once, then payment opens, and only for that person");
   const c = await start(free.at(-4), { Cookie });
-  assert.ok((await page(c)).includes("cs_test_"));
+  assert.ok((await page(c, { Cookie })).includes("cs_test_"));
   console.log("ok  a signed-in browser goes straight to payment");
   const out = await post(c, { intent: "change" }, { Cookie });
   assert.match(out.headers.get("set-cookie"), /Max-Age=0/);
@@ -84,5 +86,5 @@ if (origin.includes("localhost")) {
   const d = await start(free.at(-5), { Cookie });
   assert.ok(!(await page(d)).includes("cs_test_"), "the old login is dead");
   console.log("ok  changing email closes payment and signs out");
-  for (const x of [a, b, c, d]) await post(x, { intent: "leave" });
+  for (const x of [a, c, d]) await post(x, { intent: "leave" });
 }
